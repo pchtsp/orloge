@@ -19,6 +19,7 @@ class GUROBIProgressRow(MIPProgressRow):
     IInf: int | None = None
     Gap: float | None = None
     ItpNode: int | None = None
+    Source: str | None = None
 
 
 class GUROBI(LogFile):
@@ -45,10 +46,11 @@ class GUROBI(LogFile):
             "Depth",
             "IInf",
             "BestInteger",
-            "CutsBestBound",
+            "BestBound",
             "Gap",
             "ItpNode",
             "Time",
+            "Source",
         ]
         self.progress_filter = r"(^[\*H]?\s+\d.*$)"
         self.progress_row_cls = GUROBIProgressRow
@@ -170,4 +172,6 @@ class GUROBI(LogFile):
         )
         if not find:
             return None
-        return find.groups()
+        # "H": found by a heuristic, "*": found by branching
+        source = line[0] if line[0] in ["*", "H"] else ""
+        return (*find.groups(), source)

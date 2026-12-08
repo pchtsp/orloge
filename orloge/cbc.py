@@ -28,7 +28,7 @@ class CBC(LogFile):
             "Node",
             "NodesLeft",
             "BestInteger",
-            "CutsBestBound",
+            "BestBound",
             "Time",
         ]
         self.progress_filter = r"(^Cbc0010I.*$)"

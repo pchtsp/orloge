@@ -6,9 +6,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 import orloge as ol
 
-DATADIR = os.path.join(os.path.dirname(__file__), "data")
-ALMOST_KEYS = ["best_solution", "best_bound"]
-
 
 class SolverTest(unittest.TestCase):
     def test_new_log(self):

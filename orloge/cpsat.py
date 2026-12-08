@@ -58,7 +58,7 @@ class CPSAT(LogFile):
         [the names match the columns used elsewhere in the orloge library,
         this may not be very relevant to cp-sat]
         - Time: The time of the event.
-        - CutsBestBound: The best bound found at the time.
+        - BestBound: The best bound found at the time.
         - BestInteger: The best integer found at the time.
         - Gap: The gap between the best bound and the best integer.
         - NumVars: The number of variables before the event.
@@ -93,7 +93,7 @@ class CPSAT(LogFile):
             my_table.append(
                 CPSATProgressRow(
                     Time=e.time,
-                    CutsBestBound=bound,
+                    BestBound=bound,
                     BestInteger=obj,
                     Gap=gap,
                     NumVars=var,

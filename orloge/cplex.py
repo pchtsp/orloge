@@ -16,9 +16,14 @@ from .constants import (
 class CPLEXProgressRow(MIPProgressRow):
     Objective: float | str | None = None
     IInf: int | None = None
-    ItpNode: int | None = None
+    LpIters: int | None = None
     Gap: float | None = None
+    Cuts: int | None = None
+    Source: str | None = None
     # Time is inherited (default None) and filled in later by get_progress()
+
+
+_CUTS_ANNOTATION = re.compile(r"^\s*[a-zA-Z][a-zA-Z\s]*:\s*(\d+)\s*$")
 
 
 class CPLEX(LogFile):
@@ -51,9 +56,11 @@ class CPLEX(LogFile):
             "Objective",
             "IInf",
             "BestInteger",
-            "CutsBestBound",
-            "ItpNode",
+            "BestBound",
+            "LpIters",
             "Gap",
+            "Cuts",
+            "Source",
         ]
         self.progress_filter = r"(^[\*H]?\s*\d.*$)"
         self.progress_row_cls = CPLEXProgressRow
@@ -183,7 +190,6 @@ class CPLEX(LogFile):
             args["ItCnt"] = "()"
             args["iinf"] = "()"
 
-        # TODO: maybe include explicit optioms: Impl Bds, Cuts, ZeroHalf, Flowcuts,
         if re.search(r"[a-zA-Z\s]+: \d+", line):
             args["b_bound"] = r"([a-zA-Z\s]+: \d+)"
 
@@ -206,7 +212,16 @@ class CPLEX(LogFile):
         )
         if not find:
             return None
-        return find.groups()
+        groups = list(find.groups())
+        # a "<label>: N" annotation (Cuts, ZeroHalf, Impl Bds...) in the bound
+        # column is the number of cuts added in that round, not a bound
+        cuts = ""
+        annotation = _CUTS_ANNOTATION.match(groups[5] or "")
+        if annotation:
+            groups[5] = ""
+            cuts = annotation.group(1)
+        source = "*" if line.lstrip().startswith("*") else ""
+        return (*groups, cuts, source)
 
     def get_progress(self):
         progress = super().get_progress()

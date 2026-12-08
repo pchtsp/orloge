@@ -1,12 +1,21 @@
-__all__ = ["CBC", "CPLEX", "CPSAT", "GUROBI", "LogFile"]
+__all__ = ["CBC", "CPLEX", "CPSAT", "GUROBI", "HIGHS", "SCIP", "LogFile"]
 
 from .base import LogFile
 from .cbc import CBC
 from .cplex import CPLEX
-from .gurobi import GUROBI
 from .cpsat import CPSAT
+from .gurobi import GUROBI
+from .highs import HIGHS
+from .scip import SCIP
 
-__map = {"CPLEX": CPLEX, "GUROBI": GUROBI, "CBC": CBC, "CPSAT": CPSAT}
+__map = {
+    "CPLEX": CPLEX,
+    "GUROBI": GUROBI,
+    "CBC": CBC,
+    "CPSAT": CPSAT,
+    "HIGHS": HIGHS,
+    "SCIP": SCIP,
+}
 
 
 def get_info_solver(path, solver, **options):

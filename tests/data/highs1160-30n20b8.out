@@ -1,0 +1,104 @@
+@01 modified/p_30n20b8.mps.gz ===========
+-----------------------------
+Mon Nov 16 08:45:19 AM MST 2026
+-----------------------------
+@03 1794843919
+
+time_limit = 7200
+threads = 12
+parallel = on
+mip_rel_gap = 0.0
+write_solution_to_file = false
+solution_file = /tmp/tmp.b6nMV6SZzi/results/solutions/modified.p_30n20b8.highs.12threads.7200s.sol
+Running HiGHS 1.16.0 (git hash: n/a): Copyright (c) 2026 under MIT licence terms
+Includes third-party software components, see THIRD_PARTY_NOTICES.md for full details
+Command line parsed using CLI11 2.5.0: Copyright (c) 2017-2025 University of Cincinnati
+Set option parallel to "on"
+Set option threads to 12
+Set option time_limit to 7200
+Set option solution_file to "/tmp/tmp.b6nMV6SZzi/results/solutions/modified.p_30n20b8.highs.12threads.7200s.sol"
+Set option mip_rel_gap to 0
+Number of BV entries in BOUNDS section is 11036
+MIP p_30n20b8 has 576 rows; 18380 cols; 109706 nonzeros; 18380 integer variables (11036 binary)
+Coefficient ranges:
+  Matrix  [1e+00, 2e+02]
+  Cost    [5e+01, 1e+02]
+  Bound   [1e+00, 2e+02]
+  RHS     [1e+00, 1e+00]
+Presolving model
+576 rows, 18380 cols, 109706 nonzeros 0s
+493 rows, 8033 cols, 53145 nonzeros 0s
+491 rows, 6223 cols, 47708 nonzeros 1s
+491 rows, 4947 cols, 43823 nonzeros 3s
+488 rows, 4733 cols, 42817 nonzeros 5s
+Presolve reductions: rows 488(-88); columns 4733(-13647); nonzeros 42817(-66889) 
+Objective function is integral with scale 1
+
+Solving MIP model with:
+   488 rows
+   4733 cols (4674 binary, 59 integer, 0 implied int., 0 continuous, 0 domain fixed)
+   42817 nonzeros
+   Thread count: 12 available cores, 24 logical processors, using up to 12 workers across 12 threads.
+
+Src: B => Branching; C => Central rounding; F => Feasibility pump; H => Heuristic;
+     I => Shifting; J => Feasibility jump; L => Sub-MIP; P => Empty MIP; R => Randomized rounding;
+     S => Solve LP; T => Evaluate node; U => Unbounded; X => User solution; Y => HiGHS solution;
+     Z => ZI Round; l => Trivial lower; p => Trivial point; u => Trivial upper; z => Trivial zero
+
+        Nodes      |    B&B Tree     |            Objective Bounds              |  Dynamic Constraints |       Work      
+Src  Proc. InQueue |  Leaves   Expl. | BestBound       BestSol              Gap |   Cuts   InLp Confl. | LpIters     Time
+
+         0       0         0   0.00%   0               inf                  inf        0      0      0         0     5.8s
+         0       0         0   0.00%   122.9764669     inf                  inf        0      0      2      1915     5.9s
+         0       0         0   0.00%   127.0564901     inf                  inf     1252     78    394      6144    10.9s
+         0       0         0   0.00%   128.2612008     inf                  inf      802    115    547      9290    16.0s
+         0       0         0   0.00%   129.2760269     inf                  inf      652    152    687     12075    21.1s
+ L       0       0         0   0.00%   129.350391      353               63.36%      653    154    690     12186    24.5s
+         0       0         0   0.00%   129.3644335     353               63.35%      653    138    690     57358    30.2s
+
+0.0% inactive integer columns, restarting
+Model after restart has 488 rows, 4722 cols (4663 bin., 59 int., 0 impl., 0 cont., 0 dom.fix.), and 42706 nonzeros
+
+         0       0         0   0.00%   129.3644335     353               63.35%      138      0      0     57358    31.1s
+         0       0         0   0.00%   129.3918019     353               63.35%      138    136      2     58922    31.3s
+         0       0         0   0.00%   130.7758151     353               62.95%      835    161      2     61175    36.4s
+         0       0         0   0.00%   131.1489966     353               62.85%      844    188      2     62782    41.5s
+         3       4         3   0.00%   131.7089164     353               62.69%      811    206     10     94321    48.8s
+      1128     148       456  16.80%   132.1997966     353               62.55%     1242    231   3867    453379    58.3s
+ T    1692      68       684  22.90%   132.1997966     302               56.23%     1242    235   3867    626282    63.7s
+      2314      65       958  43.95%   132.87722       302               56.00%     1645    245  10223     1211k    76.7s
+      2891      67      1223  53.42%   132.87722       302               56.00%     2033    365  13591     2139k   112.7s
+      3338      55      1437  65.97%   133.544995      302               55.78%     2267    426  15236     2328k   118.0s
+      3548      31      1539  83.41%   133.544995      302               55.78%     2480    452  12402     2543k   124.1s
+      3579       0      1570 100.00%   302             302                0.00%     2207    452   6153     2546k   124.5s
+
+Solving report
+  Model             p_30n20b8
+  Status            Optimal
+  Primal bound      302
+  Dual bound        302
+  Gap               0%
+  P-D integral      83.14
+  Solution status   feasible
+                    302 (objective)
+                    9.66338120634e-13 (integrality violation)
+  Timing            124.47
+                    21.90 (Presolve)
+                        MIP    time [calls] = 5.70 [1]
+                        subMIP time [calls] = 16.20 [43]
+                    102.57 (Solve)
+                        MIP    time [calls] = 90.54 [1]
+                        subMIP time [calls] = 12.02 [15]
+                    0.00 (Postsolve)
+                        MIP    time [calls] = 0.00 [1]
+                        subMIP time [calls] = 0.00 [43]
+  Max sub-MIP depth 8
+  Nodes             3579
+  Repair LPs        0
+  LP iterations     2546405
+                    249700 (strong br.)
+                    194740 (separation)
+                    508798 (heuristics)
+Writing the solution to /tmp/tmp.b6nMV6SZzi/results/solutions/modified.p_30n20b8.highs.12threads.7200s.sol
+
+@04 1794844044

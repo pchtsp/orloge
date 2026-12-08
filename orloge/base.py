@@ -15,29 +15,41 @@ from .constants import (
 class MIPProgressRow:
     """
     One row of a MIP solver's branch-and-bound progress table.
-    Shared by CBC (used directly), and by GUROBI/CPLEX/CPSAT (subclassed
-    with extra solver-specific columns).
+    Shared by CBC (used directly), and by GUROBI/CPLEX/HIGHS/SCIP (subclassed
+    with extra columns). Column names are shared between solvers: the same
+    name always means the same thing (e.g. LpIters is the total number of LP
+    iterations, ItpNode the LP iterations per node, Source the one-character
+    marker of what found a new incumbent, Cuts the number of cuts).
     """
 
     Node: int | None = None
     NodesLeft: int | None = None
     BestInteger: float | None = None
-    CutsBestBound: float | str | None = None
+    BestBound: float | None = None
     Time: float | None = None
 
 
 _LEADING_NUMBER = re.compile(r"^([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)")
-_INT_FIELDS = {"Node", "NodesLeft", "Depth", "IInf", "ItpNode"}
-_FLOAT_FIELDS = {"BestInteger", "Gap", "Time"}
-_FLOAT_OR_TEXT_FIELDS = {"Objective", "CutsBestBound"}
+_INT_FIELDS = {
+    "Node",
+    "NodesLeft",
+    "Depth",
+    "IInf",
+    "ItpNode",
+    "Cuts",
+    "Confl",
+    "LpIters",
+}
+_FLOAT_FIELDS = {"BestInteger", "BestBound", "Gap", "Time", "Explored"}
+_FLOAT_OR_TEXT_FIELDS = {"Objective"}
 
 
 def _cast_progress_field(name: str, value: str | None):
     """
     Best-effort cast of a raw regex-captured progress cell.
     Numeric-only fields fall back to None when unparseable (never a guess);
-    Objective/CutsBestBound keep the raw text when it's genuinely descriptive
-    (e.g. "infeasible", "Cuts: 5") instead of losing it.
+    Objective keeps the raw text when it's genuinely descriptive
+    (e.g. "infeasible", "cutoff") instead of losing it.
     """
     if value is None or value == "":
         # some solver regexes capture an intentionally-empty group (rather
@@ -144,8 +156,8 @@ class LogFile:
         :return: relaxation
         """
         for row in progress:
-            if isinstance(row.CutsBestBound, float):
-                return row.CutsBestBound
+            if row.BestBound is not None:
+                return row.BestBound
         return None
 
     def get_first_solution(self, progress: Sequence[MIPProgressRow]) -> dict | None:
@@ -161,11 +173,7 @@ class LogFile:
                     "Node": row.Node,
                     "NodesLeft": row.NodesLeft,
                     "BestInteger": row.BestInteger,
-                    "CutsBestBound": (
-                        row.CutsBestBound
-                        if isinstance(row.CutsBestBound, float)
-                        else None
-                    ),
+                    "BestBound": row.BestBound,
                 }
         return None
 
@@ -185,11 +193,8 @@ class LogFile:
             return None, None
         last = matches[-1]
         sol_value = last.BestInteger
-        relax_value = (
-            last.CutsBestBound if isinstance(last.CutsBestBound, float) else None
-        )
 
-        return relax_value, sol_value
+        return last.BestBound, sol_value
 
     def get_log_info(self) -> dict:
         """
@@ -339,10 +344,9 @@ class LogFile:
         Parses the solver's branch-and-bound progress table into a list of
         typed row objects (see MIPProgressRow and its per-solver subclasses).
         Numeric columns are cast to int/float; a value that can't be trusted
-        as a real number becomes None rather than a guess. Objective and
-        CutsBestBound may instead hold a short descriptive string (e.g.
-        "infeasible", "Cuts: 5") when the solver printed an annotation
-        instead of a number on that row.
+        as a real number becomes None rather than a guess. Objective may
+        instead hold a short descriptive string (e.g. "infeasible", "cutoff")
+        when the solver printed an annotation instead of a number on that row.
         :return: list of MIPProgressRow (or solver-specific subclass) instances
         """
         lines = self.apply_regex(self.progress_filter, first=False, flags=re.MULTILINE)

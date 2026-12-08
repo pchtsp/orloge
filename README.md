@@ -14,7 +14,7 @@ There exist bigger, and more robust libraries. In particular, [IPET](https://git
 
 In any case, a lot of the ideas and parsing strings were obtained or adapted from IPET, to whom I am graceful.
 
-The supported solvers for the time being are: GUROBI, CPLEX and CBC. Specially the two first ones.
+The supported solvers for the time being are: GUROBI, CPLEX, CBC, CPSAT, HIGHS (both MIP and LP logs) and SCIP (tested with versions 4.0 to 9.2).
 
 ## How
 
@@ -37,7 +37,7 @@ or, for the development version:
 
 Run the command 
     
-     python3 -m unittest tests.SolverTest
+     uv run python -m unittest discover -s tests
 
  if the output says OK, all tests were passed.
 
@@ -57,7 +57,7 @@ There are two matrices that are provided. The `matrix` key returns the number of
 
 ### Progress
 
-The `progress` key returns a list of dataclass instances, one per row of the progress table the solver printed while solving. Each row carries the time, gap, best bound, best solution, iterations, nodes, among other columns. The set of columns can vary between solvers, but the names are normalized so the same name always means the same thing: CBC rows are `MIPProgressRow`, GUROBI rows are `GUROBIProgressRow`, and CPLEX rows are `CPLEXProgressRow` (both subclass `MIPProgressRow`, adding their own extra columns); CPSAT rows are the unrelated `CPSATProgressRow`. Numeric columns are parsed to `int`/`float` and become `None` when a value can't be trusted as a real number — except `Objective` and `CutsBestBound`, which can instead hold a short status string (e.g. `"infeasible"`, `"cutoff"`, `"Cuts: 5"`) when the solver printed an annotation instead of a number on that row.
+The `progress` key returns a list of dataclass instances, one per row of the progress table the solver printed while solving. Each row carries the time, gap, best bound, best solution, iterations, nodes, among other columns. The set of columns can vary between solvers, but the names are normalized so the same name always means the same thing (e.g. `BestBound` is the best bound, `LpIters` the total number of LP iterations, `ItpNode` the LP iterations per node, `Cuts` the number of cuts, `Source` the one-character marker of what found a new incumbent): CBC rows are `MIPProgressRow`, GUROBI rows are `GUROBIProgressRow`, CPLEX rows are `CPLEXProgressRow`, HIGHS rows are `HIGHSProgressRow` and SCIP rows are `SCIPProgressRow` (all subclass `MIPProgressRow`, adding their own extra columns); CPSAT rows are the unrelated `CPSATProgressRow`. Numeric columns are parsed to `int`/`float` and become `None` when a value can't be trusted as a real number — except `Objective`, which can instead hold a short status string (e.g. `"infeasible"`, `"cutoff"`) when the solver printed an annotation instead of a number on that row.
 
 ### Status
 
@@ -84,8 +84,8 @@ Would produce the following:
      'matrix_post': {'constraints': 26555, 'nonzeros': 195875, 'variables': 13265},
      'nodes': 31867,
      'presolve': None,
-     'progress': [MIPProgressRow(Node=0, NodesLeft=1, BestInteger=1e+50, CutsBestBound=-210.09571, Time=32.83),
-                  MIPProgressRow(Node=100, NodesLeft=11, BestInteger=1e+50, CutsBestBound=-210.09571, Time=124.49),
+     'progress': [MIPProgressRow(Node=0, NodesLeft=1, BestInteger=1e+50, BestBound=-210.09571, Time=32.83),
+                  MIPProgressRow(Node=100, NodesLeft=11, BestInteger=1e+50, BestBound=-210.09571, Time=124.49),
                   ...
                   # 319 rows total
                   ],
@@ -114,16 +114,16 @@ Creates the following output:
                            'MIR': 22},
                   'time': 21.0},
      'first_relaxed': -178.94318,
-     'first_solution': {'Node': 0, 'NodesLeft': 0, 'BestInteger': -41.0, 'CutsBestBound': -178.94318},
+     'first_solution': {'Node': 0, 'NodesLeft': 0, 'BestInteger': -41.0, 'BestBound': -178.94318},
      'gap': 0,
      'matrix': {'constraints': 53467, 'nonzeros': 199175, 'variables': 26871},
      'matrix_post': {'constraints': 35616, 'nonzeros': 149085, 'variables': 22010},
      'nodes': 526.0,
      'presolve': {'cols': 4861, 'rows': 17851, 'time': 3.4},
-     'progress': [GUROBIProgressRow(Node=0, NodesLeft=0, BestInteger=-41.0, CutsBestBound=-178.94318, Time=4.0,
-                                     Objective=-178.94318, Depth=0, IInf=282, Gap=336.0, ItpNode=None),
-                  GUROBIProgressRow(Node=0, NodesLeft=0, BestInteger=-41.0, CutsBestBound=-171.91701, Time=15.0,
-                                     Objective=-171.91701, Depth=0, IInf=268, Gap=319.0, ItpNode=None),
+     'progress': [GUROBIProgressRow(Node=0, NodesLeft=0, BestInteger=-41.0, BestBound=-178.94318, Time=4.0,
+                                     Objective=-178.94318, Depth=0, IInf=282, Gap=336.0, ItpNode=None, Source=None),
+                  GUROBIProgressRow(Node=0, NodesLeft=0, BestInteger=-41.0, BestBound=-171.91701, Time=15.0,
+                                     Objective=-171.91701, Depth=0, IInf=268, Gap=319.0, ItpNode=None, Source=None),
                   ...
                   # 26 rows total
                   ],
