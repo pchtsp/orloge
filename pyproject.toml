@@ -1,6 +1,6 @@
 [project]
 name = "orloge"
-version = "1.1.2"
+version = "1.1.3"
 description = "OR log extractor"
 requires-python = ">=3.12"
 dependencies = ["cpsat-logutils>=1.0.0"]

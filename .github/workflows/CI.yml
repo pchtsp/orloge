@@ -53,6 +53,9 @@ jobs:
         with:
           repository-url: https://test.pypi.org/legacy/
           skip-existing: true
+          # Attestations are written into dist/ and would make the PyPI step
+          # below fail ("already have publish attestations"); keep them for PyPI only.
+          attestations: false
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
