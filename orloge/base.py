@@ -87,7 +87,7 @@ class LogFile:
 
         self.path = path
         self.content = content
-        self.number = r"-?[\de\.\+]+"
+        self.number = r"-?[\d.+]+(?:[eE][+-]?\d+)?"
         self.numberSearch = rf"({self.number})"
         self.wordSearch = r"([\w, -]+)"
 

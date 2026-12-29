@@ -297,6 +297,13 @@ class CplexDataTest(unittest.TestCase):
     def test_data(self):
         check_fileinfo(self, "CPLEX", FILEINFO)
 
+    def test_absolute_gap_with_negative_exponent(self):
+        log = ol.CPLEX(get_path("cplex1280-rmine6"))
+        bound, absolute, relative = log.get_gap()
+        self.assertEqual(bound, -4.5718614070e02)
+        self.assertEqual(absolute, 7.02748e-07)
+        self.assertEqual(relative, 0.0)
+
 
 class CplexProgressTest(unittest.TestCase):
     def test_cuts_annotation(self):

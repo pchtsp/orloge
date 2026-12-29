@@ -91,6 +91,12 @@ class HighsDataTest(unittest.TestCase):
     def test_data(self):
         check_fileinfo(self, "HIGHS", FILEINFO)
 
+    def test_lp_objective_with_negative_exponent(self):
+        log = "Model status        : Optimal\nObjective value     : -3.1250000000e-03\n"
+        data = ol.get_info_solver(log, "HIGHS", content=True)
+        self.assertEqual(data["best_solution"], -0.003125)
+        self.assertEqual(data["best_bound"], -0.003125)
+
 
 class HighsProgressTest(unittest.TestCase):
     @staticmethod
