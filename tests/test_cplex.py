@@ -299,6 +299,18 @@ class CplexDataTest(unittest.TestCase):
 
 
 class CplexProgressTest(unittest.TestCase):
+    def test_plus_between_node_counts(self):
+        # The '+' separates node counts but is also valid in exponents.
+        for name, node, left, best in [
+            ("trivial_cplex_300", 37270, 31097, 1.6579),
+            ("cplex1280-mine-90-10", 338350, 34345, -7.84302e08),
+        ]:
+            with self.subTest(name=name):
+                progress = ol.get_info_solver(get_path(name), "CPLEX")["progress"]
+                row = next(r for r in progress if r.Node == node)
+                self.assertEqual(row.NodesLeft, left)
+                self.assertEqual(row.BestInteger, best)
+
     def test_cuts_annotation(self):
         # "Cuts: 294" in the bound column is a cut count, not a bound
         progress = ol.get_info_solver(get_path("cplex1280-bab5"), "CPLEX")["progress"]
