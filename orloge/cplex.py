@@ -181,7 +181,7 @@ class CPLEX(LogFile):
         return self.apply_regex(regex, content_type="float", pos=0)
 
     def process_line(self, line):
-        keys = ["n", "n_left", "obj", "iinf", "b_int", "b_bound", "ItCnt", "gap"]
+        keys = ["obj", "iinf", "b_int", "b_bound", "ItCnt", "gap"]
         args = {k: self.numberSearch for k in keys}
         args["gap"] = f"({self.number}%)"
 
@@ -204,10 +204,10 @@ class CPLEX(LogFile):
             if state in ["cutoff", "infeasible"]:
                 args["b_bound"] += "?"
 
+        # On heuristic rows '+' can be the only separator between the node counts.
         find = re.search(
-            r"\s*{n}\s*{n_left}\s+{obj}\s+{iinf}?\s+{b_int}?\s+{b_bound}\s+{ItCnt}\s*{gap}?".format(
-                **args
-            ),
+            r"\s*(\d+)(?:\+\s*|\s+)(\d+)\s+"
+            r"{obj}\s+{iinf}?\s+{b_int}?\s+{b_bound}\s+{ItCnt}\s*{gap}?".format(**args),
             line,
         )
         if not find:
